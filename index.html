@@ -1,92 +1,158 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101827">
-  <title>JAI — J-Corp Artificial Intelligence</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="https://js.puter.com/v2/"></script>
+  <meta name="theme-color" content="#10131c">
+  <title>JAI — Artificial Intelligence</title>
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app">
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-mark">J</div>
-        <div><div class="brand-name">JAI</div><div class="brand-sub">J-Corp Artificial Intelligence</div></div>
+        <div class="brand-icon">J</div>
+        <div>
+          <strong>JAI</strong>
+          <small>Artificial Intelligence</small>
+        </div>
       </div>
-      <button class="new-chat" id="newChatBtn">＋ Новий чат</button>
-      <div class="side-label">РОЗДІЛИ</div>
-      <button class="side-link active" data-view="chat"><span>◈</span> Чат</button>
-      <button class="side-link" data-view="knowledge"><span>▤</span> База знань</button>
-      <button class="side-link" data-view="settings"><span>⚙</span> Налаштування</button>
+
+      <button class="new-chat" id="newChat">＋ New chat</button>
+
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav active" data-page="chat">◈ Chat</button>
+      <button class="nav" data-page="knowledge">▤ Knowledge</button>
+      <button class="nav" data-page="settings">⚙ Settings</button>
+
+      <div class="side-label history-label">RECENT CHATS</div>
+      <div id="chatList" class="chat-list"></div>
+
       <div class="sidebar-bottom">
-        <div class="status-line"><span class="status-dot"></span><span id="connectionLabel">Очікує підключення</span></div>
-        <div class="version">JAI V1.0 · Preview</div>
+        <div class="model-status">
+          <span class="status-dot" id="statusDot"></span>
+          <div>
+            <strong id="statusText">Model not loaded</strong>
+            <small>Qwen3-4B</small>
+          </div>
+        </div>
       </div>
     </aside>
 
     <main class="main">
       <header class="topbar">
-        <button class="mobile-menu" id="mobileMenu" aria-label="Відкрити меню">☰</button>
-        <div><div class="page-title" id="pageTitle">Чат</div><div class="page-subtitle">Твій AI, якого можна навчати</div></div>
-        <div class="top-actions"><span class="api-pill"><span class="status-dot"></span> Puter.js</span></div>
+        <div class="mobile-brand">JAI <span>AI</span></div>
+        <div class="model-name">
+          <span class="online-dot"></span>
+          Qwen3-4B
+        </div>
+        <button class="icon-button" id="loadButton" title="Load model">↻</button>
       </header>
 
-      <section class="view active" id="chatView">
-        <div class="chat-wrap">
-          <div class="messages" id="messages">
-            <div class="welcome" id="welcome">
-              <div class="welcome-orb">J</div>
-              <h1>Привіт! Я <span>JAI</span>.</h1>
-              <p>Я твій AI-помічник від J-Corp. Можеш спілкуватися зі мною або навчати мене нових відповідей.</p>
-              <div class="suggestions">
-                <button class="suggestion" data-prompt="Розкажи, що ти вмієш.">Що ти вмієш?</button>
-                <button class="suggestion" data-prompt="/knowledge">Показати мої знання</button>
-                <button class="suggestion" data-prompt="/help">Показати команди</button>
-              </div>
-            </div>
+      <section class="page active" id="chatPage">
+        <div class="welcome" id="welcome">
+          <div class="hero-icon">J</div>
+          <div class="eyebrow">YOUR PERSONAL AI</div>
+          <h1>Welcome to <span>JAI</span></h1>
+          <p>Your own AI assistant. Running directly in your browser.</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="Привіт! Розкажи про себе.">Привіт, JAI!</button>
+            <button class="suggestion" data-prompt="Поясни, як працює штучний інтелект.">Як працює ШІ?</button>
+            <button class="suggestion" data-prompt="Допоможи придумати новий проєкт.">Ідея для проєкту</button>
           </div>
-          <form class="composer" id="chatForm">
-            <textarea id="messageInput" rows="1" placeholder="Напиши повідомлення або команду..." aria-label="Повідомлення"></textarea>
-            <button class="send-btn" id="sendBtn" type="submit" aria-label="Надіслати">➤</button>
+        </div>
+
+        <div id="messages" class="messages"></div>
+
+        <div class="composer-area">
+          <div class="load-panel" id="loadPanel">
+            <div class="load-heading">
+              <span id="loadTitle">JAI is waiting</span>
+              <span id="loadPercent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressBar"></div>
+            </div>
+            <small id="loadDetail">Press the load button to initialize the AI model.</small>
+          </div>
+
+          <form id="chatForm" class="composer">
+            <textarea id="userInput" rows="1" placeholder="Message JAI..." disabled></textarea>
+            <button id="sendButton" type="submit" disabled>↑</button>
           </form>
-          <div class="composer-note">JAI може помилятися. Не надсилай приватні дані чи паролі.</div>
+          <div class="composer-note">JAI runs locally in your browser. Responses may take time.</div>
         </div>
       </section>
 
-      <section class="view" id="knowledgeView">
-        <div class="content-page">
-          <div class="section-heading"><div><h2>База знань JAI</h2><p>Тут зберігаються відповіді, яким ти навчив JAI.</p></div><button class="primary-btn" id="addKnowledgeBtn">＋ Додати знання</button></div>
-          <div class="knowledge-help"><b>Як навчати через чат</b><code>/teach запитання => відповідь</code><span>Наприклад: <code>/teach Столиця Франції? => Париж.</code></span></div>
+      <section class="page content-page" id="knowledgePage">
+        <div class="page-heading">
+          <div class="eyebrow">JAI MEMORY</div>
+          <h1>Knowledge base</h1>
+          <p>Teach JAI new facts and information.</p>
+        </div>
+
+        <div class="panel">
+          <h2>Add knowledge</h2>
+          <input id="knowledgeQuestion" placeholder="Question or topic">
+          <textarea id="knowledgeAnswer" rows="4" placeholder="Information JAI should remember"></textarea>
+          <button class="primary-button" id="teachButton">Save knowledge</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <h2>Saved knowledge</h2>
+            <span id="knowledgeCount">0 items</span>
+          </div>
           <div id="knowledgeList" class="knowledge-list"></div>
-          <div class="empty-state" id="knowledgeEmpty">Поки що знань немає. Додай перше знання через кнопку або команду <code>/teach</code>.</div>
-          <div class="knowledge-actions"><button class="secondary-btn" id="exportBtn">Експортувати JSON</button><label class="secondary-btn file-label">Імпортувати JSON<input type="file" id="importFile" accept="application/json,.json"></label></div>
+        </div>
+
+        <div class="panel">
+          <h2>Backup</h2>
+          <p>Export your knowledge to a JSON file or import a previous backup.</p>
+          <div class="button-row">
+            <button class="secondary-button" id="exportButton">Export JSON</button>
+            <button class="secondary-button" id="importButton">Import JSON</button>
+            <input type="file" id="importFile" accept=".json,application/json" hidden>
+          </div>
         </div>
       </section>
 
-      <section class="view" id="settingsView">
-        <div class="content-page settings-page">
-          <h2>Налаштування</h2>
-          <p class="muted">Параметри першої версії JAI.</p>
-          <div class="setting-card"><div><b>AI-провайдер</b><p>Puter.js — без власного сервера та API-ключа розробника.</p></div><span class="setting-tag">Puter.js</span></div>
-          <div class="setting-card"><div><b>Модель</b><p>Використовується модель за замовчуванням, доступна через Puter.</p></div><span class="setting-tag">Auto</span></div>
-          <div class="setting-card"><div><b>Локальні знання</b><p>Зберігаються у localStorage цього браузера на цьому пристрої.</p></div><span class="setting-tag">Увімкнено</span></div>
-          <div class="setting-card"><div><b>Історія чату</b><p>У цій версії повідомлення не зберігаються після перезавантаження сторінки.</p></div><span class="setting-tag">Сесійна</span></div>
-          <div class="notice"><b>Важливо про Puter</b><p>Для роботи AI потрібне підключення до інтернету та вхід у Puter, якщо сервіс попросить авторизацію. За моделями та використанням діють актуальні умови Puter і вибраної моделі.</p><a href="https://docs.puter.com/AI/chat/" target="_blank" rel="noopener">Документація Puter AI ↗</a></div>
+      <section class="page content-page" id="settingsPage">
+        <div class="page-heading">
+          <div class="eyebrow">CONFIGURATION</div>
+          <h1>Settings</h1>
+          <p>Manage your JAI experience.</p>
+        </div>
+
+        <div class="panel">
+          <h2>AI model</h2>
+          <div class="setting-row">
+            <div>
+              <strong>Qwen3-4B</strong>
+              <p>Q4F16 · WebLLM · WebGPU</p>
+            </div>
+            <span class="setting-tag">LOCAL</span>
+          </div>
+          <button class="primary-button" id="settingsLoad">Load / Reload model</button>
+        </div>
+
+        <div class="panel">
+          <h2>Chat data</h2>
+          <p>Chat history and knowledge are saved in this browser.</p>
+          <button class="secondary-button" id="clearChats">Delete all chats</button>
+        </div>
+
+        <div class="panel">
+          <h2>About JAI</h2>
+          <p>JAI is an independent browser-based AI project. It uses WebLLM to run an open language model on your device.</p>
+          <p class="muted">Version 2.0 · Powered by WebLLM</p>
         </div>
       </section>
     </main>
   </div>
 
-  <dialog id="knowledgeDialog">
-    <form method="dialog" class="dialog-card" id="knowledgeForm">
-      <div class="dialog-head"><h3>Нове знання</h3><button class="icon-btn" value="cancel" aria-label="Закрити">×</button></div>
-      <label>Запитання / фраза<input id="knowledgeQuestion" required maxlength="500" placeholder="Наприклад: Як тебе звати?"></label>
-      <label>Відповідь JAI<textarea id="knowledgeAnswer" required maxlength="3000" rows="4" placeholder="Наприклад: Мене звати JAI."></textarea></label>
-      <div class="dialog-actions"><button class="secondary-btn" value="cancel">Скасувати</button><button class="primary-btn" id="saveKnowledgeBtn" value="default">Зберегти</button></div>
-    </form>
-  </dialog>
-  <script src="app.js"></script>
+  <div id="toast" class="toast"></div>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
